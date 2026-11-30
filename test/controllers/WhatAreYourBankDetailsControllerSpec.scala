@@ -73,7 +73,7 @@ class WhatAreYourBankDetailsControllerSpec extends SpecBase {
         contentAsString(result) mustEqual view(form, viewModel)(request, messages(application)).toString
       }
     }
-    
+
     "must use dashboard page back link when 'removeBreakdownPageEnabled' is true for a GET" in {
       val application: Application = applicationBuilder(
         userAnswers = summaryUserAnswers,

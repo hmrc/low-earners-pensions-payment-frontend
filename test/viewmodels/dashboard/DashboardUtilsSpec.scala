@@ -53,6 +53,18 @@ class DashboardUtilsSpec extends SpecBase {
         headerCells.head.attributes.get("id") mustBe Some(s"table_header_taxYear")
         headerCells.head.content.asHtml.toString must include("Tax year")
       }
+
+      "should filter out action header when `removeBreakdownEnabled` is true" in new Test {
+        val headerCells: Seq[HeadCell] = DashboardUtils.tableHeaders(
+          tableRef = "table", 
+          headerNames = Seq("taxYear", "action"), 
+          removeBreakdownEnabled = true
+        )
+        
+        headerCells must have length 1
+        headerCells.head.attributes.get("id") mustBe Some(s"table_header_taxYear")
+        headerCells.head.content.asHtml.toString must include("Tax year")
+      }
     }
     
     "tableRows" - {
