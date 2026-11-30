@@ -35,11 +35,11 @@
 @hasAvailableItems = @{leppSummary.availableItems.getOrElse(Nil).nonEmpty}
 
 @suspendedInsetContent = {
-    @if(appConfig.publicBetaContactUsEnabled){
+    @if(!appConfig.removeBreakdownEnabled){
         @messages("dashboard.availablePayments.suspendedInset")
         @contactLinkElement(Some("dashboard.moreInformation"))
     } else {
-        @messages("dashboard.availablePayments.suspendedInset.privateBeta")
+        @messages("dashboard.availablePayments.suspendedInset.removeBreakdown")
     }
 }
 
