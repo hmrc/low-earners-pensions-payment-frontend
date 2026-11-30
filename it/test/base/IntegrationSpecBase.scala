@@ -79,48 +79,40 @@ class IntegrationSpecBase extends AnyWordSpec
     prefix + f"$str$num%06d$suffix".drop(prefix.length)
   }
   
+  def removeBreakdownPageEnabled(): Boolean = false
+  
+  def baseServicesConfig(removeBreakdownPageEnabled: Boolean = false): Map[String, Any] = Map(
+    "microservice.services.bars.port" -> wireMockPort,
+    "microservice.services.bars.host" -> wireMockHost,
+    "microservice.services.bars.env" -> "local",
+    "microservice.services.auth.port" -> wireMockPort,
+    "microservice.services.auth.host" -> wireMockHost,
+    "microservice.services.lepp-backend.port" -> wireMockPort,
+    "microservice.services.lepp-backend.host" -> wireMockHost,
+    "feature-switch.removeBreakdownPageEnabled" -> removeBreakdownPageEnabled
+  )
+  
   override def fakeApplication(): Application = {
     GuiceApplicationBuilder()
-      .configure(
-        "microservice.services.bars.port" -> wireMockPort,
-        "microservice.services.bars.host" -> wireMockHost,
-        "microservice.services.bars.env"  -> "local",
-        "microservice.services.auth.port" -> wireMockPort,
-        "microservice.services.auth.host" -> wireMockHost,
-        "microservice.services.lepp-backend.port" -> wireMockPort,
-        "microservice.services.lepp-backend.host" -> wireMockHost
-      )
+      .configure(baseServicesConfig())
       .build()
   }
 
-  def applicationWithSetDate(date: LocalDate): Application = {
+  def applicationWithSetDate(date: LocalDate,
+                             removeBreakdownPageEnabled: Boolean = false): Application = {
     GuiceApplicationBuilder()
-      .configure(
-        "microservice.services.bars.port" -> wireMockPort,
-        "microservice.services.bars.host" -> wireMockHost,
-        "microservice.services.bars.env" -> "local",
-        "microservice.services.auth.port" -> wireMockPort,
-        "microservice.services.auth.host" -> wireMockHost,
-        "microservice.services.lepp-backend.port" -> wireMockPort,
-        "microservice.services.lepp-backend.host" -> wireMockHost
-      )
+      .configure(baseServicesConfig(removeBreakdownPageEnabled))
       .overrides(
         bind[DateTime].toInstance(new FakeDateTime(date))
       )
       .build()
   }
 
-  def applicationWithUserAnswers(answers: UserAnswers, time: ZonedDateTime = ZonedDateTime.now()): Application = {
+  def applicationWithUserAnswers(answers: UserAnswers,
+                                 time: ZonedDateTime = ZonedDateTime.now(),
+                                 removeBreakdownPageEnabled: Boolean = false): Application = {
     GuiceApplicationBuilder()
-      .configure(
-        "microservice.services.bars.port" -> wireMockPort,
-        "microservice.services.bars.host" -> wireMockHost,
-        "microservice.services.bars.env" -> "local",
-        "microservice.services.auth.port" -> wireMockPort,
-        "microservice.services.auth.host" -> wireMockHost,
-        "microservice.services.lepp-backend.port" -> wireMockPort,
-        "microservice.services.lepp-backend.host" -> wireMockHost
-      )
+      .configure(baseServicesConfig(removeBreakdownPageEnabled))
       .overrides(
         bind[DateTime].toInstance(new FakeDateTime()),
         bind[DataRetrievalAction].toInstance(new FakeDataRetrievalAction(answers)),
