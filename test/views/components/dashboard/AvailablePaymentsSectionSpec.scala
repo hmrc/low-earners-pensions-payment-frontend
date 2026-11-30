@@ -84,8 +84,11 @@ class AvailablePaymentsSectionSpec extends SpecBase {
   }
 
   trait Setup(publicBetaEnabled: Boolean = false) {
-    val app: Application = applicationBuilder(emptyUserAnswers,
-      servicesConfig = servicesConfig ++ Map("feature-switch.publicBetaContactUsEnabled" -> publicBetaEnabled)).build()
+    val app: Application = applicationBuilder(
+      userAnswers = emptyUserAnswers,
+      servicesConfig = servicesConfig() ++ Map("feature-switch.publicBetaContactUsEnabled" -> publicBetaEnabled)
+    ).build()
+    
     implicit val msg: Messages = messages(app)
     implicit val request: FakeRequest[AnyContentAsEmpty.type] = FakeRequest()
 

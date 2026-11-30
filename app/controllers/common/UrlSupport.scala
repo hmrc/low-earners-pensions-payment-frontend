@@ -23,10 +23,12 @@ import viewmodels.formPages.FormPageViewModel
 import viewmodels.{CheckMode, Mode}
 
 trait UrlSupport {
-  protected def viewModel(mode: Mode, page: Page): FormPageViewModel =
+  protected def viewModel(mode: Mode,
+                          page: Page,
+                          removeBreakdownPageEnabled: Boolean = false): FormPageViewModel =
     FormPageViewModel(
       onSubmit = submitUrl(mode, page),
-      backLinkUrl = Some(backLinkUrl(mode, page).url)
+      backLinkUrl = Some(backLinkUrl(mode, page, removeBreakdownPageEnabled).url)
     )
 
   protected[controllers] def submitUrl(mode: Mode, page: Page): Call = page match {
@@ -36,11 +38,14 @@ trait UrlSupport {
     case _ => routes.DashboardController.onPageLoad()
   }
 
-  protected[controllers] def backLinkUrl(mode: Mode, page: Page): Call = {
+  protected[controllers] def backLinkUrl(mode: Mode,
+                                         page: Page,
+                                         removeBreakdownPageEnabled: Boolean = false): Call = {
     val backPage: Page = (mode, page) match {
       case (CheckMode, _) => CheckYourAnswersPage
       case (_, DashboardPage) => WhatYouWillNeedPage
       case (_, PaymentCalcBreakdownPage) => DashboardPage
+      case (_, WhatAreYourBankDetailsPage) if removeBreakdownPageEnabled => DashboardPage
       case (_, WhatAreYourBankDetailsPage) => PaymentCalcBreakdownPage
       case (_, CheckYourAnswersPage) => WhatAreYourBankDetailsPage
       case (_, SubmissionPage) => DashboardPage

@@ -17,6 +17,7 @@
 package controllers
 
 import com.google.inject.{Inject, Singleton}
+import config.AppConfig
 import controllers.actions.{DataRetrievalAction, IdentifierAction, NoRedirectBarsLockoutAction, StartPageCheckEligibilityActionBuilder}
 import controllers.common.BarsLeppBaseController
 import navigation.Navigator
@@ -38,17 +39,24 @@ class DashboardController @Inject()(identify: IdentifierAction,
                                     val controllerComponents: MessagesControllerComponents,
                                     view: DashboardView,
                                     navigator: Navigator,
-                                    dateTime: DateTime)
+                                    dateTime: DateTime,
+                                    appConfig: AppConfig)
                                    (implicit val ec: ExecutionContext)
   extends BarsLeppBaseController(identify, barsLockout, getData, checkEligibility.create(withCaching = true)) {
 
   def onPageLoad(): Action[AnyContent] = handle { implicit request =>
+    val continueUrl: String = if(appConfig.removeBreakdownPageEnabled) {
+      routes.WhatAreYourBankDetailsController.onPageLoad(NormalMode).url
+    } else {
+      navigator.nextPage(DashboardPage, NormalMode).url
+    }
+    
     Future.successful(
       Ok(
         view(
           leppSummary = request.leppSummary,
           backLinkUrl = Some(backLinkUrl(NormalMode, DashboardPage).url),
-          continueUrl = navigator.nextPage(DashboardPage, NormalMode).url,
+          continueUrl = continueUrl,
           currentDate = dateTime.getDate,
           barsLockoutExpiryOpt = request.barsLockoutExpiryOpt
         )
