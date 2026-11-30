@@ -128,11 +128,17 @@ trait SpecBase
     result = Right(summaryModel)
   )
   
+  def servicesConfig(removeBreakdownPageEnabled: Boolean = false): Map[String, Any] = Map(
+    "microservice.services.lepp-backend.host" -> wireMockHost,
+    "microservice.services.lepp-backend.port" -> wireMockPort,
+    "feature-switch.removeBreakdownEnabled" -> removeBreakdownPageEnabled
+  )
+  
   protected def applicationBuilder(userAnswers: UserAnswers = emptyUserAnswers,
                                    barsFailedAttemptCount: Int = 0,
                                    barsLockoutTimestampOpt: Option[Instant] = None,
                                    identifierAction: IdentifierAction = fakeIdentifierAction,
-                                   servicesConfig: Map[String, Any] = servicesConfig,
+                                   servicesConfig: Map[String, Any] = servicesConfig(),
                                    startPageCheckEligibilityBuilder: StartPageCheckEligibilityActionBuilder = mockStartPageEligibilityActionBuilder): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
       .configure(servicesConfig)
@@ -150,11 +156,6 @@ trait SpecBase
   protected def injected[A: ClassTag](implicit app: Application): A = app.injector.instanceOf[A]
 
   def urlEncode(input: String): String = URLEncoder.encode(input, "utf-8")
-
-  val servicesConfig: Map[String, Any] = Map(
-    "microservice.services.lepp-backend.host" -> wireMockHost,
-    "microservice.services.lepp-backend.port" -> wireMockPort
-  )
   
   implicit val testCorrelationId: CorrelationId = CorrelationId("some-id")
   implicit val dummyHeaderCarrier: HeaderCarrier = HeaderCarrier()
