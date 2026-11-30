@@ -110,3 +110,6 @@ class AppConfig @Inject()(config: Configuration):
   val internalAuthToken: String = config.get[String]("internal-auth.token")
   // Contact us link feature switch for Public Beta
   val publicBetaContactUsEnabled: Boolean = config.get[Boolean]("feature-switch.publicBetaContactUsEnabled")
+  
+  // Feature switch to temporarily disable calculation breakdown page
+  val removeBreakdownPageEnabled: Boolean = config.get[Boolean]("feature-switch.removeBreakdownPageEnabled")
