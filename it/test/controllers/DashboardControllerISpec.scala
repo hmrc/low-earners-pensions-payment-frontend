@@ -257,7 +257,7 @@ class DashboardControllerISpec extends ControllerIntegrationSpecBase {
           contentAsString(result) shouldEqual view(
             leppSummary = leppSummaryModel,
             backLinkUrl = Some(backLink),
-            continueUrl = continueUrl,
+            continueUrlOpt = Some(continueUrl),
             currentDate = LocalDate.of(2023, 6, 27)
           ).toString
         }
@@ -285,12 +285,12 @@ class DashboardControllerISpec extends ControllerIntegrationSpecBase {
             contentAsString(result) shouldEqual view(
               leppSummary = leppSummaryModel,
               backLinkUrl = Some(backLink),
-              continueUrl = routes.WhatAreYourBankDetailsController.onPageLoad(NormalMode).url,
+              continueUrlOpt = Some(routes.WhatAreYourBankDetailsController.onPageLoad(NormalMode).url),
               currentDate = LocalDate.of(2023, 6, 27)
             ).toString
           }
 
-        "user is locked out" in new Test(dummyDate) {
+        "user is locked out and 'removeBreakdownPageEnabled' is set to false" in new Test(dummyDate) {
           mockAuthSuccess()
           mockBarsVerifyStatus(
             status = OK,
@@ -317,7 +317,40 @@ class DashboardControllerISpec extends ControllerIntegrationSpecBase {
           contentAsString(result) shouldEqual view(
             leppSummary = leppSummaryModel,
             backLinkUrl = Some(backLink),
-            continueUrl = continueUrl,
+            continueUrlOpt = Some(continueUrl),
+            currentDate = dummyDate,
+            barsLockoutExpiryOpt = Some(lockoutExpiryDateTime)
+          ).toString
+        }
+
+        "user is locked out and 'removeBreakdownPageEnabled' is set to true" in new Test(dummyDate) {
+          mockAuthSuccess()
+          mockBarsVerifyStatus(
+            status = OK,
+            response = Json.obj("attempts" -> 3, "lockoutExpiryDateTime" -> "2020-12-26T00:00:00Z")
+          )
+
+          when(
+            method = GET,
+            uri = "/low-earners-pensions-payment/get-payment-details"
+          ).thenReturn(
+            status = OK,
+            body = json.toString
+          )
+
+          lazy val result: Future[Result] = route(application, request).getOrElse(
+            Future.failed(new RuntimeException("TEST_ERROR"))
+          )
+
+          val lockoutExpiryDateTime: Instant = Instant.parse("2020-12-26T00:00:00Z")
+
+          val view: DashboardView = application.injector.instanceOf[DashboardView]
+
+          status(result) shouldBe OK
+          contentAsString(result) shouldEqual view(
+            leppSummary = leppSummaryModel,
+            backLinkUrl = Some(backLink),
+            continueUrlOpt = None,
             currentDate = dummyDate,
             barsLockoutExpiryOpt = Some(lockoutExpiryDateTime)
           ).toString
