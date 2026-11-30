@@ -30,7 +30,12 @@
  appConfig: AppConfig
 )
 
-@(leppSummary: LeppSummary, tableRef: String, continueUrl: String, barsLockFlag: Boolean)(implicit messages: Messages)
+@(
+    leppSummary: LeppSummary,
+    tableRef: String,
+    continueUrlOpt: Option[String],
+    barsLockFlag: Boolean
+)(implicit messages: Messages)
 
 @hasAvailableItems = @{leppSummary.availableItems.getOrElse(Nil).nonEmpty}
 
@@ -66,7 +71,7 @@
     ))
  </div>
 
- @availableSummarySection(leppSummary, continueUrl, barsLockFlag, hasAvailableItems)
+ @availableSummarySection(leppSummary, continueUrlOpt, barsLockFlag, hasAvailableItems)
 
 } else {
  <p class="govuk-body">@messages("dashboard.availablePayments.noneAvailable")</p>
