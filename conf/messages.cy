@@ -51,7 +51,7 @@ dashboard.table.status.cancelled = Wedi canslo
 dashboard.table.availableUntil = 5 Ebrill {0}
 dashboard.lockout.title = Pwysig
 dashboard.lockout.message = Rydych wedi ceisio rhoi manylion eich cyfrif banc ormod o weithiau. Gallwch roi cynnig arall arni ar ôl {0}.
-dashboard.availablePayments.suspendedInset.privateBeta = Mae eich taliadau wedi''u hatal. Am ragor o wybodaeth, gallwch ein ffonio ar 0300 322 9665.
+dashboard.availablePayments.suspendedInset.removeBreakdown = Mae eich taliadau wedi''u hatal. Am ragor o wybodaeth, gallwch ein ffonio ar 0300 322 9665.
 
 # Calculation Breakdown page
 breakdown.title = Dadansoddiad eich taliad
