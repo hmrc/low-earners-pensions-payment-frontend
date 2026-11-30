@@ -79,8 +79,6 @@ class IntegrationSpecBase extends AnyWordSpec
     prefix + f"$str$num%06d$suffix".drop(prefix.length)
   }
   
-  def removeBreakdownPageEnabled(): Boolean = false
-  
   def baseServicesConfig(removeBreakdownPageEnabled: Boolean = false): Map[String, Any] = Map(
     "microservice.services.bars.port" -> wireMockPort,
     "microservice.services.bars.host" -> wireMockHost,
