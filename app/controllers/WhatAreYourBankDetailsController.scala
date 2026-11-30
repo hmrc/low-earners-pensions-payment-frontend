@@ -56,8 +56,6 @@ class WhatAreYourBankDetailsController @Inject()(identify: IdentifierAction,
       removeBreakdownPageEnabled = appConfig.removeBreakdownPageEnabled
     )
     
-    println(appConfig.removeBreakdownPageEnabled)
-    
     req.userAnswers.get(WhatAreYourBankDetailsPage) match {
       case Some(value) => Future.successful(Ok(view(form.fill(value), vm)))
       case None => Future.successful(Ok(view(form, vm)))
