@@ -45,10 +45,12 @@ class DashboardController @Inject()(identify: IdentifierAction,
   extends BarsLeppBaseController(identify, barsLockout, getData, checkEligibility.create(withCaching = true)) {
 
   def onPageLoad(): Action[AnyContent] = handle { implicit request =>
-    val continueUrl: String = if(appConfig.removeBreakdownPageEnabled) {
-      routes.WhatAreYourBankDetailsController.onPageLoad(NormalMode).url
-    } else {
-      navigator.nextPage(DashboardPage, NormalMode).url
+    import request.barsLockoutExpiryOpt
+
+    val continueUrlOpt: Option[String] = (appConfig.removeBreakdownPageEnabled, barsLockoutExpiryOpt.isDefined) match {
+      case (false, _) => Some(navigator.nextPage(DashboardPage, NormalMode).url)
+      case (true, false) => Some(routes.WhatAreYourBankDetailsController.onPageLoad(NormalMode).url)
+      case _ => None
     }
     
     Future.successful(
@@ -56,9 +58,9 @@ class DashboardController @Inject()(identify: IdentifierAction,
         view(
           leppSummary = request.leppSummary,
           backLinkUrl = Some(backLinkUrl(NormalMode, DashboardPage).url),
-          continueUrl = continueUrl,
+          continueUrlOpt = continueUrlOpt,
           currentDate = dateTime.getDate,
-          barsLockoutExpiryOpt = request.barsLockoutExpiryOpt
+          barsLockoutExpiryOpt = barsLockoutExpiryOpt
         )
       )
     )
