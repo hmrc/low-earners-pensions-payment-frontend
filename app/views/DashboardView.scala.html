@@ -33,7 +33,7 @@
 @(
     leppSummary: LeppSummary,
     backLinkUrl: Option[String],
-    continueUrl: String,
+    continueUrlOpt: Option[String],
     currentDate: LocalDate,
     barsLockoutExpiryOpt: Option[Instant] = None
 )(implicit request: Request[_], messages: Messages)
@@ -62,7 +62,7 @@
     @availablePaymentsSection(
         leppSummary: LeppSummary,
         tableRef = "dashboard_table_available_payments",
-        continueUrl = continueUrl,
+        continueUrlOpt = continueUrlOpt,
         barsLockFlag = barsLockoutExpiryOpt.nonEmpty
     )
 

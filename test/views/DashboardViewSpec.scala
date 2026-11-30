@@ -61,7 +61,7 @@ class DashboardViewSpec extends SpecBase {
       app.injector.instanceOf[DashboardView].apply(
         leppSummary = summaryModel,
         backLinkUrl = None,
-        continueUrl = "some-url", 
+        continueUrlOpt = Some("some-url"), 
         currentDate = currentDate,
         barsLockoutExpiryOpt = barsLockoutExpiryOpt
       ).body
