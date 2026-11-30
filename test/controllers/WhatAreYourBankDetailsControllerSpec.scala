@@ -73,6 +73,24 @@ class WhatAreYourBankDetailsControllerSpec extends SpecBase {
         contentAsString(result) mustEqual view(form, viewModel)(request, messages(application)).toString
       }
     }
+    
+    "must use dashboard page back link when 'removeBreakdownPageEnabled' is true for a GET" in {
+      val application: Application = applicationBuilder(
+        userAnswers = summaryUserAnswers,
+        servicesConfig = servicesConfig(removeBreakdownPageEnabled = true)
+      ).build()
+
+      running(application) {
+        val request: FakeRequest[AnyContentAsEmpty.type] = FakeRequest(GET, onPageLoad)
+        val result: Future[Result] = route(application, request).value
+
+        val view: WhatAreYourBankDetailsView = application.injector.instanceOf[WhatAreYourBankDetailsView]
+        val viewModel: FormPageViewModel = getFormPageViewModel(onSubmit, routes.DashboardController.onPageLoad().url)
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(form, viewModel)(request, messages(application)).toString
+      }
+    }
 
     "must return OK and pre-fill the form when data is already present" in {
       val application: Application = applicationBuilder(userAnswers).build()

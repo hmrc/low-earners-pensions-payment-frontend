@@ -50,5 +50,13 @@ class UrlSupportSpec extends SpecBase {
       (CheckMode, WhatAreYourBankDetailsPage, "/accept-your-low-earners-pension-payment/check-your-answers"),
       (NormalMode, CheckYourAnswersPage, "/accept-your-low-earners-pension-payment/bank-details")
     ).foreach(testBackLink)
+    
+    "should serve correct back link for bank details page when 'removeBreakdownPageEnabled' is set to true" in {
+      UrlSupportTest.backLinkUrl(
+        mode = NormalMode,
+        page = WhatAreYourBankDetailsPage,
+        removeBreakdownPageEnabled = true
+      ).url mustBe "/accept-your-low-earners-pension-payment/payments"
+    }
   }
 }
