@@ -31,7 +31,7 @@ class AvailablePaymentsSectionSpec extends SpecBase {
   "available_payments_section should" - {
 
     "render the inset text element when there are suspended payments" in new Setup() {
-      val result: Document = view(summaryModel, tableRef, "/href", false)
+      val result: Document = view(summaryModel, tableRef, Some("/href"), false)
 
       result.select("h2").text() mustBe "Available payments"
       result.select(".govuk-inset-text").text() mustBe
@@ -39,7 +39,7 @@ class AvailablePaymentsSectionSpec extends SpecBase {
     }
 
     "render the inset text element with valid contactUs content when there are suspended payments" in new Setup(true) {
-      val result: Document = view(summaryModel, tableRef, "/href", false)
+      val result: Document = view(summaryModel, tableRef, Some("/href"), false)
 
       result.select("h2").text() mustBe "Available payments"
       result.select(".govuk-inset-text").text() mustBe
@@ -48,7 +48,7 @@ class AvailablePaymentsSectionSpec extends SpecBase {
 
     "not render the inset text if there are no suspended payments" in new Setup() {
       val summary: LeppSummary = summaryModel.copy(suspendedItems = None)
-      val result: Document = view(summary, tableRef, "/href", false)
+      val result: Document = view(summary, tableRef, Some("/href"), false)
 
       result.select("h2").text() mustBe "Available payments"
       result.select(".govuk-inset-text").size() mustBe 0
@@ -56,14 +56,14 @@ class AvailablePaymentsSectionSpec extends SpecBase {
 
     "render a separate information paragraph if there are no available or suspended payments" in new Setup() {
       val summary: LeppSummary = summaryModel.copy(availableItems = None, suspendedItems = None)
-      val result: Document = view(summary, tableRef, "/href", false)
+      val result: Document = view(summary, tableRef, Some("/href"), false)
 
       result.select("h2").text() mustBe "Available payments"
       result.select(".govuk-body").text() mustBe "You do not have any available payments."
     }
 
     "should render the expected table contents" in new Setup() {
-      val result: Document = view(summaryModel, tableRef, "/href", false)
+      val result: Document = view(summaryModel, tableRef, Some("/href"), false)
       result.getElementById(s"${tableRef}_header_taxYear").text() mustBe "Tax year"
       result.getElementById(s"${tableRef}_header_amount").text() mustBe "Amount"
       result.getElementById(s"${tableRef}_header_availableUntil").text() mustBe "Available until"
@@ -94,8 +94,16 @@ class AvailablePaymentsSectionSpec extends SpecBase {
 
     val tableRef = "tableRef"
 
-    def view(leppSummary: LeppSummary, tableRef: String, continueUrl: String, barsLockFlag: Boolean): Document = Jsoup.parse(
-      app.injector.instanceOf[available_payments_section].apply(leppSummary, tableRef, continueUrl, barsLockFlag).body
+    def view(leppSummary: LeppSummary,
+             tableRef: String,
+             continueUrlOpt: Option[String],
+             barsLockFlag: Boolean): Document = Jsoup.parse(
+      app.injector.instanceOf[available_payments_section].apply(
+        leppSummary = leppSummary, 
+        tableRef = tableRef,
+        continueUrlOpt = continueUrlOpt,
+        barsLockFlag = barsLockFlag
+      ).body
     )
   }
 }

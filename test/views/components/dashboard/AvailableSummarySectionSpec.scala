@@ -42,7 +42,7 @@ class AvailableSummarySectionSpec extends SpecBase {
   
   "available_summary_section" - {
     "should produce expected HTML element if not locked" in new Setup() {
-      val summaryView: Document = view(summaryModel, "/href", false, true)
+      val summaryView: Document = view(summaryModel, Some("/href"), false, true)
       summaryView.html must include("""<strong class="govuk-!-font-weight-bold">£200</strong>""")
       summaryView.html must include("To accept this payment, you need to provide us with your bank details.")
       summaryView.html must include("""<a href="/href"""")
@@ -51,7 +51,7 @@ class AvailableSummarySectionSpec extends SpecBase {
     }
 
     "should produce expected HTML element when there are multiple available payments" in new Setup() {
-      val summaryView: Document = view(summaryModel.copy(availableItems = Some(availableItems)), "/href", false, true)
+      val summaryView: Document = view(summaryModel.copy(availableItems = Some(availableItems)), Some("/href"), false, true)
       summaryView.html must include("""<strong class="govuk-!-font-weight-bold">£400</strong>""")
       summaryView.html must include("To accept these payments, you need to provide us with your bank details.")
       summaryView.getElementById("continue-button").text() mustBe
@@ -59,32 +59,45 @@ class AvailableSummarySectionSpec extends SpecBase {
     }
     
     "should produce expected HTML element when there are no available payments" in new Setup() {
-      val summaryView: Document = view(summaryModel, "/href", false, false)
+      val summaryView: Document = view(summaryModel, Some("/href"), false, false)
       summaryView.html mustNot include("""<strong class="govuk-!-font-weight-bold">£200</strong>""")
       summaryView.html mustNot include("To accept these payments, you need to provide us with your bank details.")
       summaryView.html mustNot include("""<a href="/href"""")
     }
 
-    "display 'view payment' button when locked out" in new Setup() {
-      val summaryView: Document = view(summaryModel, "/href", true, true)
+    "display 'view payment' button when locked out and continue URL defined" in new Setup() {
+      val summaryView: Document = view(summaryModel, Some("/href"), true, true)
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.viewPayment")
     }
 
+    "not display 'view payment' button when locked out and continue URL not defined" in new Setup() {
+      val summaryView: Document = view(summaryModel, None, true, true)
+      summaryView.getElementById("continue-button") mustBe null
+    }
+
     "display 'view payments' button when locked out for multiple" in new Setup() {
-      val summaryView: Document = view(summaryModel.copy(availableItems = Some(availableItems)), "/href", true, true)
+      val summaryView: Document = view(summaryModel.copy(availableItems = Some(availableItems)), Some("/href"), true, true)
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.viewPayments")
     }
   }
 
-  trait Setup() {
-    val app: Application = applicationBuilder(emptyUserAnswers).build()
+  trait Setup {
+    val app: Application = applicationBuilder(userAnswers = emptyUserAnswers).build()
     implicit val msg: Messages = messages(app)
     implicit val request: FakeRequest[AnyContentAsEmpty.type] = FakeRequest("GET", "/some/resource/path")
     
-    def view(leppSummary: LeppSummary, continueUrl: String, barsLockFlag: Boolean, hasAvailableItems: Boolean): Document = Jsoup.parse(
-      app.injector.instanceOf[available_summary_section].apply(leppSummary, continueUrl, barsLockFlag, hasAvailableItems).body
+    def view(leppSummary: LeppSummary,
+             continueUrlOpt: Option[String],
+             barsLockFlag: Boolean,
+             hasAvailableItems: Boolean): Document = Jsoup.parse(
+      app.injector.instanceOf[available_summary_section].apply(
+        leppSummary = leppSummary,
+        continueUrlOpt = continueUrlOpt,
+        barsLockFlag = barsLockFlag,
+        hasAvailableItems = hasAvailableItems
+      ).body
     )
   }
 }

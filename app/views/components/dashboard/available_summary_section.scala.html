@@ -18,7 +18,12 @@
 
 @this()
 
-@(leppSummary: LeppSummary, continueUrl: String, barsLockFlag: Boolean, hasAvailableItems: Boolean)(implicit messages: Messages)
+@(
+    leppSummary: LeppSummary,
+    continueUrlOpt: Option[String],
+    barsLockFlag: Boolean,
+    hasAvailableItems: Boolean
+)(implicit messages: Messages)
 
 @if(hasAvailableItems){
 <p class = "govuk-body">
@@ -37,24 +42,26 @@
  }
 </p>
 
-<a href="@continueUrl"
-   role="button"
-   draggable="false"
-   class="govuk-button govuk-button--continue"
-   data-module="govuk-button"
-   id="continue-button">
- @if(leppSummary.availableItems.getOrElse(Nil).length == 1) {
-  @if(barsLockFlag){
-   @messages("dashboard.availablePayments.button.viewPayment")
-  } else {
-   @messages("dashboard.availablePayments.button.acceptPayment")
-  }
-} else {
-  @if(barsLockFlag){
-   @messages("dashboard.availablePayments.button.viewPayments")
-  } else {
-   @messages("dashboard.availablePayments.button.acceptPayments")
-  }
- }
-</a>
+@for(continueUrl <- continueUrlOpt) {
+    <a href="@continueUrl"
+       role="button"
+       draggable="false"
+       class="govuk-button govuk-button--continue"
+       data-module="govuk-button"
+       id="continue-button">
+        @if(leppSummary.availableItems.getOrElse(Nil).length == 1) {
+            @if(barsLockFlag){
+                @messages("dashboard.availablePayments.button.viewPayment")
+            } else {
+                @messages("dashboard.availablePayments.button.acceptPayment")
+            }
+        } else {
+            @if(barsLockFlag){
+                @messages("dashboard.availablePayments.button.viewPayments")
+            } else {
+                @messages("dashboard.availablePayments.button.acceptPayments")
+            }
+        }
+    </a>
+}
 }
