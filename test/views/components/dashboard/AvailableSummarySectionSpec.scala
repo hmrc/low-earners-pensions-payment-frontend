@@ -50,8 +50,42 @@ class AvailableSummarySectionSpec extends SpecBase {
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.acceptPayment")
       summaryView.getElementById("available-contact-link") mustBe null
+      summaryView.getElementById("available-private-beta-contact-link") mustBe null
+    }
+    
+    "show contact number for scenario: removeBreakdownPageEnabled - true, publicBetaContactUsEnabled - false" in new Setup(
+      publicBetaContactLinkEnabled = false,
+      removeBreakdownPageEnabled = true
+    ) {
+      val summaryView: Document = view(summaryModel, Some("/href"), false, true)
+      summaryView.html must include("""<strong class="govuk-!-font-weight-bold">£200</strong>""")
+      summaryView.html must include("To accept this payment, you need to provide us with your bank details.")
+      summaryView.html must include("""<a href="/href"""")
+      summaryView.getElementById("continue-button").text() mustBe
+        messages(app)("dashboard.availablePayments.button.acceptPayment")
+      summaryView.getElementById("available-contact-link") mustBe null
       summaryView.getElementById("available-private-beta-contact-link").text() mustBe
         messages(app)("breakdown.p2.privateBeta")
+    }
+
+    "show contact link for scenario: removeBreakdownPageEnabled - true, publicBetaContactUsEnabled - true" in new Setup(
+      publicBetaContactLinkEnabled = true,
+      removeBreakdownPageEnabled = true
+    ) {
+      val summaryView: Document = view(summaryModel, Some("/href"), false, true)
+      summaryView.html must include("""<strong class="govuk-!-font-weight-bold">£200</strong>""")
+      summaryView.html must include("To accept this payment, you need to provide us with your bank details.")
+      summaryView.html must include("""<a href="/href"""")
+      summaryView.getElementById("continue-button").text() mustBe
+        messages(app)("dashboard.availablePayments.button.acceptPayment")
+      val contactLinkSection: Element = summaryView.getElementById("available-contact-link")
+      contactLinkSection.text() must include(messages(app)("breakdown.p2"))
+
+      val contactLinkHyperLink: Elements = contactLinkSection.getElementsByClass("govuk-link")
+      contactLinkHyperLink.text() must include(messages(app)("common.contactUs"))
+      contactLinkHyperLink.attr("href") mustBe "https://www.gov.uk/find-hmrc-contacts/pension-schemes-general-enquiries"
+
+      summaryView.getElementById("available-private-beta-contact-link") mustBe null
     }
 
     "should produce expected HTML element when there are multiple available payments" in new Setup(true) {
@@ -60,15 +94,6 @@ class AvailableSummarySectionSpec extends SpecBase {
       summaryView.html must include("To accept these payments, you need to provide us with your bank details.")
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.acceptPayments")
-      
-      val contactLinkSection: Element = summaryView.getElementById("available-contact-link")
-      contactLinkSection.text() must include(messages(app)("breakdown.p2"))
-      
-      val contactLinkHyperLink: Elements = contactLinkSection.getElementsByClass("govuk-link")
-      contactLinkHyperLink.text() must include(messages(app)("common.contactUs"))
-      contactLinkHyperLink.attr("href") mustBe "https://www.gov.uk/find-hmrc-contacts/pension-schemes-general-enquiries"
-      
-      summaryView.getElementById("available-private-beta-contact-link") mustBe null
     }
     
     "should produce expected HTML element when there are no available payments" in new Setup() {
@@ -97,10 +122,11 @@ class AvailableSummarySectionSpec extends SpecBase {
     }
   }
 
-  trait Setup(publicBetaContactLinkEnabled: Boolean = false) {
+  trait Setup(publicBetaContactLinkEnabled: Boolean = false,
+              removeBreakdownPageEnabled: Boolean = false) {
     val app: Application = applicationBuilder(
       userAnswers = emptyUserAnswers,
-      servicesConfig = servicesConfig() ++ Map(
+      servicesConfig = servicesConfig(removeBreakdownPageEnabled) ++ Map(
         "feature-switch.publicBetaContactUsEnabled" -> publicBetaContactLinkEnabled
       )
     ).build()

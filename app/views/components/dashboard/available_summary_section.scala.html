@@ -46,10 +46,12 @@
   <p class = "govuk-body govuk-!-margin-bottom-6">@messages("dashboard.availablePayments.multiple.acceptText")</p>
  }
 
- @if(appConfig.publicBetaContactUsEnabled){
-  <p class="govuk-body" id="available-contact-link">@messages("breakdown.p2") @contactLinkElement()</p>
- } else {
-  <p class="govuk-body" id="available-private-beta-contact-link">@messages("breakdown.p2.privateBeta") </p>
+ @if(appConfig.removeBreakdownPageEnabled){
+  @if(appConfig.publicBetaContactUsEnabled){
+   <p class="govuk-body" id="available-contact-link">@messages("breakdown.p2") @contactLinkElement()</p>
+  } else {
+   <p class="govuk-body" id="available-private-beta-contact-link">@messages("breakdown.p2.privateBeta") </p>
+  }
  }
 </p>
 
