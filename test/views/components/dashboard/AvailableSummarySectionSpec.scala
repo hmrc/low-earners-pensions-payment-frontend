@@ -20,7 +20,8 @@ import base.SpecBase
 import models.userAnswers.LeppItemStatus.Available
 import models.userAnswers.{LeppItem, LeppSummary}
 import org.jsoup.Jsoup
-import org.jsoup.nodes.Document
+import org.jsoup.nodes.{Document, Element}
+import org.jsoup.select.Elements
 import play.api.Application
 import play.api.i18n.Messages
 import play.api.mvc.AnyContentAsEmpty
@@ -48,20 +49,33 @@ class AvailableSummarySectionSpec extends SpecBase {
       summaryView.html must include("""<a href="/href"""")
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.acceptPayment")
+      summaryView.getElementById("available-contact-link") mustBe null
+      summaryView.getElementById("available-private-beta-contact-link").text() mustBe
+        messages(app)("breakdown.p2.privateBeta")
     }
 
-    "should produce expected HTML element when there are multiple available payments" in new Setup() {
+    "should produce expected HTML element when there are multiple available payments" in new Setup(true) {
       val summaryView: Document = view(summaryModel.copy(availableItems = Some(availableItems)), Some("/href"), false, true)
       summaryView.html must include("""<strong class="govuk-!-font-weight-bold">£400</strong>""")
       summaryView.html must include("To accept these payments, you need to provide us with your bank details.")
       summaryView.getElementById("continue-button").text() mustBe
         messages(app)("dashboard.availablePayments.button.acceptPayments")
+      
+      val contactLinkSection: Element = summaryView.getElementById("available-contact-link")
+      contactLinkSection.text() must include(messages(app)("breakdown.p2"))
+      
+      val contactLinkHyperLink: Elements = contactLinkSection.getElementsByClass("govuk-link")
+      contactLinkHyperLink.text() must include(messages(app)("common.contactUs"))
+      contactLinkHyperLink.attr("href") mustBe "https://www.gov.uk/find-hmrc-contacts/pension-schemes-general-enquiries"
+      
+      summaryView.getElementById("available-private-beta-contact-link") mustBe null
     }
     
     "should produce expected HTML element when there are no available payments" in new Setup() {
       val summaryView: Document = view(summaryModel, Some("/href"), false, false)
       summaryView.html mustNot include("""<strong class="govuk-!-font-weight-bold">£200</strong>""")
       summaryView.html mustNot include("To accept these payments, you need to provide us with your bank details.")
+      summaryView.html mustNot include("""<a href="/href"""")
       summaryView.html mustNot include("""<a href="/href"""")
     }
 
@@ -83,8 +97,13 @@ class AvailableSummarySectionSpec extends SpecBase {
     }
   }
 
-  trait Setup {
-    val app: Application = applicationBuilder(userAnswers = emptyUserAnswers).build()
+  trait Setup(publicBetaContactLinkEnabled: Boolean = false) {
+    val app: Application = applicationBuilder(
+      userAnswers = emptyUserAnswers,
+      servicesConfig = servicesConfig() ++ Map(
+        "feature-switch.publicBetaContactUsEnabled" -> publicBetaContactLinkEnabled
+      )
+    ).build()
     implicit val msg: Messages = messages(app)
     implicit val request: FakeRequest[AnyContentAsEmpty.type] = FakeRequest("GET", "/some/resource/path")
     
