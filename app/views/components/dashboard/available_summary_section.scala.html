@@ -39,19 +39,23 @@
  }
  <strong class="govuk-!-font-weight-bold">@leppSummary.totalEntitlementString</strong>
  @if(leppSummary.availableItems.getOrElse(Nil).length == 1) {
-  @messages("dashboard.availablePayments.totalAvailableText.single.end")
-  <p class = "govuk-body govuk-!-margin-bottom-6">@messages("dashboard.availablePayments.single.acceptText")</p>
- } else {
-  @messages("dashboard.availablePayments.totalAvailableText.multiple.end")
-  <p class = "govuk-body govuk-!-margin-bottom-6">@messages("dashboard.availablePayments.multiple.acceptText")</p>
+    @messages("dashboard.availablePayments.totalAvailableText.single.end")
+ }else {
+    @messages("dashboard.availablePayments.totalAvailableText.multiple.end")
  }
 
  @if(appConfig.removeBreakdownPageEnabled){
   @if(appConfig.publicBetaContactUsEnabled){
-   <p class="govuk-body" id="available-contact-link">@messages("breakdown.p2") @contactLinkElement()</p>
+    <p class="govuk-body" id="available-contact-link">@messages("breakdown.p2") @contactLinkElement()</p>
   } else {
-   <p class="govuk-body" id="available-private-beta-contact-link">@messages("breakdown.p2.privateBeta") </p>
+    <p class="govuk-body" id="available-private-beta-contact-link">@messages("breakdown.p2.privateBeta") </p>
   }
+ }
+
+ @if(leppSummary.availableItems.getOrElse(Nil).length == 1) {
+  <p class = "govuk-body govuk-!-margin-bottom-6">@messages("dashboard.availablePayments.single.acceptText")</p>
+ } else {
+  <p class = "govuk-body govuk-!-margin-bottom-6">@messages("dashboard.availablePayments.multiple.acceptText")</p>
  }
 </p>
 
