@@ -2,10 +2,10 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVersion = "10.8.0"
-  private val hmrcMongoVersion = "2.14.0"
+  private val bootstrapVersion = "10.10.0"
+  private val hmrcMongoVersion = "2.15.0"
   private val playVersion = "play-30"
-  private val scaWrapperVersion = "6.4.0"
+  private val scaWrapperVersion = "6.7.0"
 
   val compile: Seq[ModuleID] = Seq(
     play.sbt.PlayImport.ws,
