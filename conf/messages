@@ -215,6 +215,12 @@ timeout.title = You''re about to be signed out
 timeout.message = For your security, we will sign you out in
 timeout.keepAlive = Stay signed in
 
+# Beta user research banner
+user.banner.heading = You may receive a voucher for feedback. Do not accept your payment before joining.
+user.banner.linkText = Join our research panel (opens in new tab)
+user.banner.hideButton = Hide message
+user.banner.hideCaption = Hide message. I do not want to take part in research
+
 # Months
 month.1 = January
 month.2 = February
