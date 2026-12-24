@@ -21,13 +21,16 @@
 @import viewmodels.formPages.FormPageViewModel
 @import java.time.{Instant, LocalDate}
 @import utils.Formatters
+@import config.AppConfig
 
 @this(
     layout: templates.Layout,
     govukNotificationBanner: GovukNotificationBanner,
     heading: h1,
     availablePaymentsSection: available_payments_section,
-    paymentHistorySection: payment_history_section
+    paymentHistorySection: payment_history_section,
+    userResearchBannerView: user_research_banner_view,
+    appConfig: AppConfig
 )
 
 @(
@@ -48,8 +51,13 @@
 @layout(
     pageTitle = titleNoForm(messages("dashboard.title")),
     backLinkUrl = backLinkUrl,
-    fullWidthContent = true
+    fullWidthContent = true,
+    showUserResearchBanner = true
 ) {
+    @if(appConfig.userResearchBannerEnabled) {
+        userResearchBannerView()
+    }
+
     @if(barsLockoutExpiryOpt.nonEmpty){
         @govukNotificationBanner(NotificationBanner(
             title = Text(messages("dashboard.lockout.title")),
@@ -65,6 +73,7 @@
         continueUrlOpt = continueUrlOpt,
         barsLockFlag = barsLockoutExpiryOpt.nonEmpty
     )
+
 
     @paymentHistorySection(
         leppSummary: LeppSummary,

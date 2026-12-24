@@ -113,3 +113,6 @@ class AppConfig @Inject()(config: Configuration):
   
   // Feature switch to temporarily disable calculation breakdown page
   val removeBreakdownPageEnabled: Boolean = config.get[Boolean]("feature-switch.removeBreakdownPageEnabled")
+
+  // Feature switch for Beta user research banner
+  val userResearchBannerEnabled: Boolean = config.get[Boolean]("feature-switch.userResearchBannerEnabled")

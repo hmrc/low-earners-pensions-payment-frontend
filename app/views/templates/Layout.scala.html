@@ -45,7 +45,8 @@
     beforeContent: Option[Html] = None,
     fullWidthContent: Boolean = false,
     withReportTechnicalIssueLink: Boolean = true,
-    signOutUrl: String = controllers.auth.routes.AuthController.signOut().url
+    signOutUrl: String = controllers.auth.routes.AuthController.signOut().url,
+    showUserResearchBanner: Boolean = false
 )(
     contentBlock: Html
 )(
@@ -108,7 +109,10 @@
     ),
     banners = Banners(
         displayHmrcBanner = showHmrcBanner,
-        phaseBanner = if (appConfig.feedbackBannerEnabled) Some(standardBetaBanner()) else None
+        phaseBanner = if (appConfig.feedbackBannerEnabled) Some(standardBetaBanner()) else None,
+        userResearchBanner = if(showUserResearchBanner && appConfig.userResearchBannerEnabled) Some(UserResearchBanner(
+            url = "https://survey.take-part-in-research.service.gov.uk/jfe/form/SV_74GjifgnGv6GsMC?Source=BannerList_HMRC_DASS"
+        )) else None
     ),
     backLink = if (showBackLink && backLinkUrl != None) Some(BackLink.withDefaultText(backLinkUrl.get))
                 else if (showBackLink) Some(BackLink.mimicsBrowserBackButtonViaJavaScript)
